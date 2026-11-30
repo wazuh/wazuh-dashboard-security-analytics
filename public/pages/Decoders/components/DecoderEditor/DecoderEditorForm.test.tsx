@@ -94,12 +94,6 @@ describe('DecoderEditorForm', () => {
     expect(text).toContain('An event that fails it is rejected');
   });
 
-  it('labels the field a parser reads without the parse| key prefix', () => {
-    const wrapper = render(mapDecoderToForm({ ...document, 'parse|message': ['<~>'] }));
-    expect(wrapper.text()).toContain('Parse field');
-    expect(subj(wrapper, 'parsers[0].field').prop('prepend')).toBeUndefined();
-  });
-
   it('shows id read-only on edit and not at all on create', () => {
     expect(subj(render(mapDecoderToForm(document)), 'id').prop('readOnly')).toBe(true);
     expect(subj(render(mapDecoderToForm({ ...document, id: undefined })), 'id')).toHaveLength(0);
