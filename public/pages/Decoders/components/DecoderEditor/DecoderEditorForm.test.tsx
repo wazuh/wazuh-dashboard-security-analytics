@@ -94,6 +94,14 @@ describe('DecoderEditorForm', () => {
     expect(text).toContain('An event that fails it is rejected');
   });
 
+  it('shows the parse| key prefix of a parser in the code font', () => {
+    const wrapper = render(mapDecoderToForm({ ...document, 'parse|message': ['<~>'] }));
+    const field = wrapper.find('EuiCompressedFieldText[data-test-subj="parsers[0].field"]');
+    const prepend = field.prop('prepend') as React.ReactElement;
+    expect(mount(prepend).text()).toBe('parse|');
+    expect(prepend.props.style.fontFamily).toMatch(/mono/i);
+  });
+
   it('shows id read-only on edit and not at all on create', () => {
     expect(subj(render(mapDecoderToForm(document)), 'id').prop('readOnly')).toBe(true);
     expect(subj(render(mapDecoderToForm({ ...document, id: undefined })), 'id')).toHaveLength(0);
