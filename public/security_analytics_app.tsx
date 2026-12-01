@@ -12,6 +12,7 @@ import { DarkModeContext } from './components/DarkMode';
 import Main from './pages/Main';
 import { CoreServicesContext } from './components/core_services';
 import './app.scss';
+import './utils/aceModes';
 import { SecurityAnalyticsPluginStartDeps } from './plugin';
 import { DataStore } from './store/DataStore';
 import { LogType } from '../types';
