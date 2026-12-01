@@ -14,12 +14,14 @@ import {
   EuiCompressedFieldText,
   EuiCompressedFormRow,
   EuiCompressedTextArea,
+  EuiFormLabel,
   EuiSmallButton,
   EuiSmallButtonIcon,
   EuiSpacer,
   EuiText,
   EuiToolTip,
 } from '@elastic/eui';
+import { euiThemeVars } from '@osd/ui-shared-deps/theme';
 import { fieldLabel } from '../labels';
 import { PARSE_FIELD_HELP } from '../hints';
 import { ParserRow } from '../DecoderEditorFormModel';
@@ -52,6 +54,16 @@ export interface ParseRowsProps {
 }
 
 /** `parse|<field>` keys, split into rows because Formik splits paths on dots. */
+/**
+ * The key's syntax, in the code font at the size of the input text, so the pipe
+ * reads as a character of `parse|event.original` rather than as a cursor.
+ */
+const PARSE_PREFIX_STYLE: React.CSSProperties = {
+  fontFamily: euiThemeVars.euiCodeFontFamily,
+  fontSize: euiThemeVars.euiFontSizeS,
+  fontWeight: euiThemeVars.euiFontWeightRegular,
+};
+
 export const ParseRows: React.FC<ParseRowsProps> = ({
   path,
   rows,
@@ -124,7 +136,7 @@ export const ParseRows: React.FC<ParseRowsProps> = ({
                     error={missingField ? 'A parser needs the field it reads' : undefined}
                   >
                     <EuiCompressedFieldText
-                      prepend="parse|"
+                      prepend={<EuiFormLabel style={PARSE_PREFIX_STYLE}>parse|</EuiFormLabel>}
                       placeholder="event.original"
                       value={row.field}
                       onChange={(e) => update(index, { field: e.target.value })}
