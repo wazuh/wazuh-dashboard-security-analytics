@@ -62,7 +62,7 @@ describe('DecoderEditorForm', () => {
       'Supports',
       'Compatibility',
       'Parents',
-      'Check',
+      'Decoder check',
       'Parsers',
       'Normalize',
       'Definitions',
@@ -86,6 +86,20 @@ describe('DecoderEditorForm', () => {
       .map((input) => input.prop('fullWidth'));
 
     expect(widths.every((value) => !value)).toBe(true);
+  });
+
+  it('names the decoder-level check apart from the check of a normalize entry', () => {
+    const text = render(mapDecoderToForm(document)).text();
+    expect(text).toContain('Decoder check');
+    expect(text).toContain('An event that fails it is rejected');
+  });
+
+  it('shows the parse| key prefix of a parser in the code font', () => {
+    const wrapper = render(mapDecoderToForm({ ...document, 'parse|message': ['<~>'] }));
+    const field = wrapper.find('EuiCompressedFieldText[data-test-subj="parsers[0].field"]');
+    const prepend = field.prop('prepend') as React.ReactElement;
+    expect(mount(prepend).text()).toBe('parse|');
+    expect(prepend.props.style.fontFamily).toMatch(/mono/i);
   });
 
   it('shows id read-only on edit and not at all on create', () => {
@@ -292,7 +306,7 @@ describe('DecoderEditorForm', () => {
       // this form lives behind the label's info button.
       const wrapper = render(mapDecoderToForm(document));
       expect(editor(wrapper).prop('placeholder')).toBeUndefined();
-      expect(wrapper.text()).not.toContain("- check: $event.code == '4624'");
+      expect(wrapper.text()).not.toContain("- event.code: '4624'");
     });
 
     it('surfaces schema errors from inside the array, which have no field of their own', () => {
