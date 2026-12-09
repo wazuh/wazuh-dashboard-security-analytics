@@ -54,9 +54,9 @@ export const DecoderDetailsFlyout: React.FC<DecoderDetailsFlyoutProps> = ({
         const losslessDoc = mapYamlToLosslessObject<DecoderDocument>(rawYaml);
         return LosslessStringify(losslessDoc, null, 2) ?? '';
       }
-      return JSON.stringify(decoder?.document, null, 2);
+      return LosslessStringify(decoder?.document, null, 2) ?? '';
     } catch (err) {
-      return JSON.stringify(decoder?.document, null, 2) ?? '';
+      return LosslessStringify(decoder?.document, null, 2) ?? '';
     }
   }, [decoder]);
 
