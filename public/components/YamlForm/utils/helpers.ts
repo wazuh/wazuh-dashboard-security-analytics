@@ -1,5 +1,26 @@
-import YAML, { Pair, Scalar, YAMLMap, YAMLSeq } from 'yaml';
+import YAML, { Pair, Scalar, ScalarTag, YAMLMap, YAMLSeq } from 'yaml';
 import { LosslessNumber } from 'lossless-json';
+
+/**
+ * Writes a `LosslessNumber` as a plain YAML number with its original literal, so `30`
+ * stays `30` and `5.0` stays `5.0`. Without it, `yaml` does not know the class and
+ * writes its fields (`isLosslessNumber`, `value`) as a map. `default` keeps the tag
+ * name out of the output. Only used to write YAML; `resolve` is required by the type.
+ */
+const losslessNumberTag: ScalarTag = {
+  tag: 'tag:wazuh.com,2026:lossless-number',
+  default: true,
+  identify: (value) => value instanceof LosslessNumber,
+  resolve: (text) => new LosslessNumber(text),
+  stringify: ({ value }) => (value as LosslessNumber).toString(),
+};
+
+/**
+ * `YAML.stringify` for values that may hold `LosslessNumber`s, such as documents read
+ * with `mapYamlToLosslessObject` or the `lossless-json` parser.
+ */
+export const stringifyLosslessYaml = (value: unknown): string =>
+  YAML.stringify(value, { lineWidth: 0, customTags: [losslessNumberTag] });
 
 /**
  * Converts a raw user input string into a YAML AST node with proper type metadata.

@@ -1,12 +1,12 @@
 import React, { useState, useEffect, useCallback, useMemo, useRef } from 'react';
 import { NotificationsStart } from 'opensearch-dashboards/public';
 import { Form, Formik, FormikErrors } from 'formik';
-import YAML from 'yaml';
 import { decoderFormDefaultValue } from '../utils/constants';
 import {
   YamlForm,
   YAML_TYPE,
   mapYamlToLosslessObject,
+  stringifyLosslessYaml,
   validateYamlSyntax,
   ERROR_SEVERITY,
 } from '../../../components/YamlForm';
@@ -399,7 +399,7 @@ const DecoderFormBody: React.FC<DecoderFormBodyProps> = ({
 
   const yamlText = useMemo(() => {
     if (action === 'create' && isPristineCreate) return decoderFormDefaultValue;
-    return YAML.stringify(mapFormToDecoder(values), { lineWidth: 0 }).trimEnd();
+    return stringifyLosslessYaml(mapFormToDecoder(values)).trimEnd();
   }, [values, action, isPristineCreate]);
 
   const onYamlChange = useCallback(

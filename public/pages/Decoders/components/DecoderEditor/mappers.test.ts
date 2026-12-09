@@ -3,7 +3,8 @@
  * SPDX-License-Identifier: AGPL-3.0-or-later
  */
 
-import { LosslessNumber } from 'lossless-json';
+import { LosslessNumber, stringify as LosslessStringify } from 'lossless-json';
+import { mapYamlToLosslessObject, stringifyLosslessYaml } from '../../../../components/YamlForm';
 import {
   checkToModel,
   isRenderableNormalizeEntry,
@@ -289,5 +290,51 @@ describe('isRenderableNormalizeEntry', () => {
 
   it('carries an unrenderable entry as text', () => {
     expect(normalizeEntryToModel({ map_if: { when: '$x' } }).raw).toBe('map_if:\n  when: $x');
+  });
+});
+
+/**
+ * The YAML editor shows `stringifyLosslessYaml(mapFormToDecoder(values))` and reads
+ * every edit back through `mapYamlToLosslessObject` and `mapDecoderToForm`. A number
+ * must come out of that loop as the same number: written as a map instead, it came
+ * back as the text `[object Object]` and was saved as `["object Object"]`.
+ */
+describe('YAML editor round trip', () => {
+  const json = LosslessStringify({
+    ...baseDocument,
+    definitions: { _threshold: new LosslessNumber('5.0') },
+    check: [{ 'event.code': new LosslessNumber('4625') }],
+    normalize: [
+      { map: [{ 'source.port': new LosslessNumber('30') }, { ratio: new LosslessNumber('1.50') }] },
+      { map_if: { 'destination.port': new LosslessNumber('-1') } },
+    ],
+  }) as string;
+  const document = mapYamlToLosslessObject<object>(json);
+
+  const editInYaml = (values: DecoderFormModel): DecoderFormModel => {
+    const yaml = stringifyLosslessYaml(mapFormToDecoder(values));
+    return mapDecoderToForm(mapYamlToLosslessObject(yaml));
+  };
+
+  it('shows numbers as numbers in the YAML view', () => {
+    const yaml = stringifyLosslessYaml(mapFormToDecoder(mapDecoderToForm(document)));
+
+    expect(yaml).toContain('source.port: 30');
+    expect(yaml).toContain('ratio: 1.50');
+    expect(yaml).toContain('_threshold: 5.0');
+    expect(yaml).toContain('event.code: 4625');
+    expect(yaml).toContain('destination.port: -1');
+    expect(yaml).not.toContain('isLosslessNumber');
+  });
+
+  it('saves the same document after repeated YAML edits', () => {
+    const values = editInYaml(editInYaml(mapDecoderToForm(document)));
+
+    expect(LosslessStringify(mapFormToDecoder(values))).toBe(json);
+  });
+
+  it('keeps the numbers of an entry it cannot model', () => {
+    const model = normalizeEntryToModel({ map_if: { port: new LosslessNumber('30') } });
+    expect(model.raw).toBe('map_if:\n  port: 30');
   });
 });

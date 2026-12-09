@@ -4,7 +4,6 @@
  */
 
 import React, { useCallback } from 'react';
-import YAML from 'yaml';
 import {
   EuiCompressedFieldText,
   EuiCompressedFormRow,
@@ -19,6 +18,7 @@ import { CheckModel } from '../DecoderEditorFormModel';
 import { checkToModel, modelToCheck, textToValue } from '../mappers';
 import { MapRows } from './MapRows';
 import { YamlSlot } from './YamlSlot';
+import { stringifyLosslessYaml } from '../../../../../components/YamlForm';
 
 /** Each format carries its own description, the way the log test trace level does. */
 const CHECK_MODE_OPTIONS: Array<{
@@ -85,7 +85,7 @@ export interface CheckEditorProps {
 const checkToYamlText = (model: CheckModel): string => {
   const value = modelToCheck(model);
   if (value === undefined) return '';
-  return YAML.stringify(value, { lineWidth: 0 }).trimEnd();
+  return stringifyLosslessYaml(value).trimEnd();
 };
 
 /**

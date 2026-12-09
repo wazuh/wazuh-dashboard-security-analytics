@@ -1,5 +1,6 @@
 import { ErrorObject } from 'ajv';
 import { FormikErrors } from 'formik';
+import { LosslessNumber } from 'lossless-json';
 import type { ValidateRequest, ValidateResponse } from './jsonSchemaValidation.worker';
 import { createValidatorWorker } from './createValidatorWorker';
 
@@ -316,6 +317,23 @@ function getWorker(): Worker {
 // schema is registered, later calls send only its $id.
 const registeredSchemaIds = new Set<string>();
 
+/**
+ * Returns a copy of `value` with every `LosslessNumber` as a JS number. postMessage
+ * strips the class and leaves a `{ isLosslessNumber, value }` object, which fails every
+ * `number` type in the schema. The copy is only validated, never sent, so the precision
+ * a very large number may lose here does not reach the document.
+ */
+export function toValidatableData(value: unknown): unknown {
+  if (value instanceof LosslessNumber) return Number(value.toString());
+  if (Array.isArray(value)) return value.map(toValidatableData);
+  if (value !== null && typeof value === 'object') {
+    return Object.fromEntries(
+      Object.entries(value).map(([key, item]) => [key, toValidatableData(item)])
+    );
+  }
+  return value;
+}
+
 function postValidateRequest(request: ValidateRequest): void {
   getWorker().postMessage(request);
 }
@@ -329,6 +347,7 @@ export function validateWithJsonSchemaAsync<T extends object>(
   const schemaId = (schema as { $id?: string })?.$id;
   // A schema with no $id can't be looked up in the worker, so it always travels.
   const canReuse = Boolean(schemaId) && registeredSchemaIds.has(schemaId!);
+  const plainData = toValidatableData(data);
 
   return new Promise((resolve) => {
     const settle = (response: ValidateResponse) => {
@@ -347,17 +366,17 @@ export function validateWithJsonSchemaAsync<T extends object>(
         const retryId = nextRequestId++;
         pendingRequests.set(retryId, settle);
         registeredSchemaIds.add(schemaId!);
-        postValidateRequest({ id: retryId, schema, data });
+        postValidateRequest({ id: retryId, schema, data: plainData });
         return;
       }
       settle(response);
     });
 
     if (canReuse) {
-      postValidateRequest({ id, schemaId, data });
+      postValidateRequest({ id, schemaId, data: plainData });
     } else {
       if (schemaId) registeredSchemaIds.add(schemaId);
-      postValidateRequest({ id, schema, data });
+      postValidateRequest({ id, schema, data: plainData });
     }
   });
 }
