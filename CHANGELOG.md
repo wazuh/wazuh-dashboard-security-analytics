@@ -81,6 +81,7 @@
 | [#539](https://github.com/wazuh/wazuh-dashboard-security-analytics/issues/539) | Fixed the create integration form marking Category and Author as errors while the title is being typed; a field is now marked only after the user leaves it or tries to submit |
 | [#559](https://github.com/wazuh/wazuh-dashboard-security-analytics/issues/559) | Fixed the decoder editor's Definitions example, which used the `get_key_in` helper that 5.0.0 engines no longer load; it now uses `lookup` |
 | [wazuh-dashboard-plugins#9802](https://github.com/wazuh/wazuh-dashboard-plugins/issues/9802) | Fixed numbers in the decoder YAML editor: a number such as `source.port: 30` no longer gets a schema warning, opening a decoder shows it as `30` instead of an `isLosslessNumber` object, and editing the YAML no longer saves it as `["object Object"]` |
+| [wazuh-dashboard-plugins#9805](https://github.com/wazuh/wazuh-dashboard-plugins/issues/9805) | Fixed the integrations and filters searches in Overview filtering only on Enter; they now filter while typing, like the other ruleset management lists |
 
 ## Prior versions
 

@@ -3,7 +3,7 @@
  * SPDX-License-Identifier: AGPL-3.0-or-later
  */
 
-import { getFiltersTableColumns } from './helpers';
+import { getFiltersTableColumns, getFiltersTableSearchConfig } from './helpers';
 
 const getActions = (space: string) => {
   const column: any = getFiltersTableColumns(space, jest.fn(), jest.fn(), jest.fn()).find(
@@ -50,5 +50,11 @@ describe('getFiltersTableColumns row Edit and Delete actions by space', () => {
 
   it('shows no disabled actions in standard, which has no promotion path', () => {
     expect(blockedActions('standard').length).toBe(0);
+  });
+});
+
+describe('getFiltersTableSearchConfig', () => {
+  it('filters the table while typing, without waiting for Enter', () => {
+    expect((getFiltersTableSearchConfig([]) as any).box.incremental).toBe(true);
   });
 });

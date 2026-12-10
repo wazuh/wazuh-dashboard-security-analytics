@@ -123,6 +123,8 @@ export const getFiltersTableSearchConfig = (
       placeholder: 'Search filters',
       schema: true,
       compressed: true,
+      // Filter while typing, as the other ruleset management lists do.
+      incremental: true,
     },
     filters: [
       {
