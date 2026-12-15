@@ -59,8 +59,10 @@ jest.mock('./createValidatorWorker', () => ({
   createValidatorWorker: () => new MockWorker(),
 }));
 
+import { LosslessNumber } from 'lossless-json';
 import {
   resetRegisteredSchemasForTesting,
+  toValidatableData,
   validateWithJsonSchemaAsync,
 } from './jsonSchemaValidation';
 
@@ -141,5 +143,39 @@ describe('message format', () => {
     // quoting. Change the quoting here and that rewrite silently stops working.
     const errors = await validateWithJsonSchemaAsync(schema, {});
     expect(errors).toEqual({ name: "'name' is required" });
+  });
+});
+
+describe('lossless numbers', () => {
+  beforeEach(() => {
+    sentRequests.length = 0;
+  });
+
+  it('sends them to the worker as plain numbers', async () => {
+    // postMessage strips the class, so the worker would see a
+    // `{ isLosslessNumber, value }` object and report a type error.
+    await validateWithJsonSchemaAsync(schema, {
+      name: 'a',
+      normalize: [{ map: [{ 'source.port': new LosslessNumber('30') }] }],
+    });
+
+    expect(sentRequests[0].data).toEqual({
+      name: 'a',
+      normalize: [{ map: [{ 'source.port': 30 }] }],
+    });
+  });
+
+  it('converts a copy and leaves the document untouched', () => {
+    const port = new LosslessNumber('5.0');
+    const document = { values: [port, 'text', true, null] };
+
+    expect(toValidatableData(document)).toEqual({ values: [5, 'text', true, null] });
+    expect(document.values[0]).toBe(port);
+  });
+
+  it('converts a number too large to be exact without throwing', () => {
+    expect(toValidatableData(new LosslessNumber('12345678901234567890'))).toBe(
+      12345678901234567000
+    );
   });
 });

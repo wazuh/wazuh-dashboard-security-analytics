@@ -6,7 +6,11 @@
 import YAML from 'yaml';
 import { LosslessNumber, stringify as LosslessStringify } from 'lossless-json';
 import { DecoderDocument } from '../../../../../types/Decoders';
-import { mapYamlToLosslessObject, normalizeToStringArray } from '../../../../components/YamlForm';
+import {
+  mapYamlToLosslessObject,
+  normalizeToStringArray,
+  stringifyLosslessYaml,
+} from '../../../../components/YamlForm';
 import {
   CheckModel,
   CheckRow,
@@ -79,7 +83,7 @@ export const checkToModel = (check: unknown): CheckModel => {
     return { mode: 'list', rows };
   }
   // Neither branch of `_check` — carry it verbatim rather than lose it.
-  return { mode: 'yaml', raw: YAML.stringify(check, { lineWidth: 0 }).trimEnd() };
+  return { mode: 'yaml', raw: stringifyLosslessYaml(check).trimEnd() };
 };
 
 export const modelToCheck = (model: CheckModel): unknown => {
@@ -151,7 +155,7 @@ export const normalizeEntryToModel = (entry: unknown): NormalizeEntryModel => {
       check: { mode: 'none' },
       parsers: [],
       map: [],
-      raw: YAML.stringify(entry, { lineWidth: 0 }).trimEnd(),
+      raw: stringifyLosslessYaml(entry).trimEnd(),
     };
   }
 
