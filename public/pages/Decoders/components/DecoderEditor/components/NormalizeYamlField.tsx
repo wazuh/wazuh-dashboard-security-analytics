@@ -4,9 +4,8 @@
  */
 
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import YAML from 'yaml';
 import { EuiCallOut, EuiCodeEditor, EuiCompressedFormRow, EuiSpacer, EuiText } from '@elastic/eui';
-import { validateYamlSyntax } from '../../../../../components/YamlForm';
+import { stringifyLosslessYaml, validateYamlSyntax } from '../../../../../components/YamlForm';
 import { NormalizeEntryModel } from '../DecoderEditorFormModel';
 import { fieldLabel } from '../labels';
 import { Example, InfoItem, LabelWithInfo } from './LabelWithInfo';
@@ -44,7 +43,7 @@ export const NormalizeYamlField: React.FC<NormalizeYamlFieldProps> = ({
     }) as unknown as Record<string, unknown>;
     const normalize = document.normalize;
     if (!Array.isArray(normalize) || normalize.length === 0) return '';
-    return YAML.stringify(normalize, { lineWidth: 0 }).trimEnd();
+    return stringifyLosslessYaml(normalize).trimEnd();
   }, [entries]);
 
   const [draft, setDraft] = useState(documentYaml);

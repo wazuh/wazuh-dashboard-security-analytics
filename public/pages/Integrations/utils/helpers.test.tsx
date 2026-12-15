@@ -8,6 +8,7 @@ import { render, fireEvent, screen } from '@testing-library/react';
 import {
   buildIntegrationDetailsRoute,
   getIntegrationsTableColumns,
+  getIntegrationsTableSearchConfig,
   getPromoteChangeName,
   getSelectedTabFromUrl,
   IntegrationTableItem,
@@ -270,5 +271,11 @@ describe('getPromoteChangeName', () => {
 
   it('falls back to the id when no title is listed', () => {
     expect(getPromoteChangeName('decoders', 'missing', available, 'draft')).toBe('missing');
+  });
+});
+
+describe('getIntegrationsTableSearchConfig', () => {
+  it('filters the table while typing, without waiting for Enter', () => {
+    expect((getIntegrationsTableSearchConfig() as any).box.incremental).toBe(true);
   });
 });
