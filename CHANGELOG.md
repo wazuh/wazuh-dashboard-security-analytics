@@ -1,22 +1,25 @@
-## [v5.0.1]
+## [v5.0.4]
 
 ### Added
 
 | Issue | Comment |
 | ----- | ------- |
-| | Support for Wazuh 5.0.1 |
 
 ### Changed
 
 | Issue | Comment |
 | ----- | ------- |
-| [#541](https://github.com/wazuh/wazuh-dashboard-security-analytics/issues/541) | Made the decoder Visual Editor easier to use for a first decoder: Parents is picked from the decoders of the space, the `parse\|` prefix of the parser field is shown in the code font, the decoder-level check is named Decoder check and says that a failed condition rejects the event, and the Normalize help shows a check as a list and says it can also be one expression |
+
+### Removed
+
+| Issue | Comment |
+| ----- | ------- |
 
 ### Fixed
 
 | Issue | Comment |
 | ----- | ------- |
-| [#520](https://github.com/wazuh/wazuh-dashboard-security-analytics/issues/520) | Fixed the missing YAML syntax highlighting in the rule, decoder, KVDB and filter YAML editors |
 
 ## Prior versions
 
+- [v5.0.0](https://github.com/wazuh/wazuh-dashboard-security-analytics/blob/v5.0.0/CHANGELOG.md)
