@@ -4,6 +4,7 @@
  */
 
 import { useEffect, useState } from 'react';
+import { IFieldType } from '../../../../../../src/plugins/data/common';
 import { getBrowserServices } from '../../../services/utils/constants';
 import { WAZUH_EVENTS_DATA_STREAM_PREFIX } from '../../../utils/constants';
 
@@ -18,7 +19,7 @@ export const useUnsearchableEventFields = (): string[] => {
       .indexPatternsService.getFieldsForWildcard({
         pattern: `${WAZUH_EVENTS_DATA_STREAM_PREFIX}-*`,
       })
-      .then((eventFields) => {
+      .then((eventFields: IFieldType[]) => {
         if (!isMounted) {
           return;
         }

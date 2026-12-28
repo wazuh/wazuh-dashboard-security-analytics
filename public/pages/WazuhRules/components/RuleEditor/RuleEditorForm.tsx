@@ -4,7 +4,7 @@
  */
 
 import React, { useRef, useState } from 'react';
-import { isEqual } from 'lodash';
+import { intersection, isEqual } from 'lodash';
 import { Formik, Form, FormikErrors } from 'formik';
 import { NotificationsStart } from 'opensearch-dashboards/public';
 import {
@@ -45,6 +45,7 @@ import { UnsearchableFieldsCallOut } from './components/UnsearchableFieldsCallOu
 import { mapFormToRule, mapRuleToForm } from './mappers';
 import { DetectionVisualEditor } from '../../../Rules/components/RuleEditor/DetectionVisualEditor';
 import { MitreVisualEditor } from './components/MitreVisualEditor/MitreVisualEditor';
+import { getDetectionFields } from '../../utils/detection';
 import { parseMitreYmlWithErrors } from '../../utils/mitre';
 import { useUnsearchableEventFields } from '../../hooks/useUnsearchableEventFields';
 import { ComplianceVisualEditor } from './components/ComplianceVisualEditor/ComplianceVisualEditor';
@@ -341,8 +342,10 @@ export const RuleEditorForm: React.FC<VisualRuleEditorProps> = ({
                     </>
                   )}
                   <UnsearchableFieldsCallOut
-                    detection={props.values.detection}
-                    unsearchableFields={unsearchableFields}
+                    fields={intersection(
+                      getDetectionFields(props.values.detection),
+                      unsearchableFields
+                    )}
                   />
                   <YamlRuleEditorComponent
                     rule={mapFormToRule(props.values)}
@@ -597,11 +600,8 @@ export const RuleEditorForm: React.FC<VisualRuleEditorProps> = ({
 
                   <EuiSpacer />
 
-                  <UnsearchableFieldsCallOut
-                    detection={props.values.detection}
-                    unsearchableFields={unsearchableFields}
-                  />
                   <DetectionVisualEditor
+                    unsearchableFields={unsearchableFields}
                     isInvalid={(validateOnMount || props.touched.detection) && isDetectionInvalid}
                     detectionYml={props.values.detection}
                     goToYamlEditor={setSelectedEditorType}

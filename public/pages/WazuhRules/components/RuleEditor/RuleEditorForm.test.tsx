@@ -296,7 +296,7 @@ describe('<RuleEditorForm /> on create', () => {
 });
 
 describe('<RuleEditorForm /> unsearchable fields warning', () => {
-  const WARNING = "This rule uses fields that can't be searched";
+  const WARNING = "isn't indexed";
 
   beforeEach(() => {
     DataStore.init(mockContexts.services as any, notificationsMock.NotificationsStart);
@@ -307,16 +307,13 @@ describe('<RuleEditorForm /> unsearchable fields warning', () => {
     jest.restoreAllMocks();
   });
 
-  const mountWithField = async (field: string, submit = jest.fn()) => {
+  const mountWithDetection = async (detection: string, submit = jest.fn()) => {
     let wrapper: ReactWrapper | undefined;
     await act(async () => {
       wrapper = mount(
         <RuleEditorForm
           {...buildProps(submit)}
-          initialValue={{
-            ...VALID_INITIAL_VALUE,
-            detection: `condition: selection\nselection:\n  ${field}|contains: failed\n`,
-          }}
+          initialValue={{ ...VALID_INITIAL_VALUE, detection }}
         />
       );
     });
@@ -324,19 +321,37 @@ describe('<RuleEditorForm /> unsearchable fields warning', () => {
     return wrapper!;
   };
 
+  const mountWithField = (field: string, submit?: jest.Mock) =>
+    mountWithDetection(`condition: selection\nselection:\n  ${field}|contains: failed\n`, submit);
+
+  it('looks the fields up in the events index', async () => {
+    await mountWithField('event.original');
+    expect(getFieldsForWildcard).toHaveBeenCalledWith({ pattern: 'wazuh-events-v5-*' });
+  });
+
+  it('warns only in the map that uses the field', async () => {
+    const wrapper = await mountWithDetection(
+      'condition: selection\nselection:\n  event.category: web\n  event.original|contains: failed\n'
+    );
+    const warningsIn = (map: string) =>
+      wrapper.find(`div[data-test-subj="${map}"]`).find('UnsearchableFieldsCallOut').length;
+
+    expect(warningsIn('Map-0')).toBe(0);
+    expect(warningsIn('Map-1')).toBe(1);
+  });
+
   it('names the field in both editors and still lets the rule be saved', async () => {
     const submit = jest.fn();
     const wrapper = await mountWithField('event.original', submit);
     const warning = () => wrapper.find('UnsearchableFieldsCallOut').text();
 
-    expect(warning()).toContain(WARNING);
-    expect(warning()).toContain('event.original');
+    expect(warning()).toContain(`event.original ${WARNING}`);
 
     act(() => {
       wrapper.find(EuiButtonGroup).first().prop('onChange')('yaml', {} as any);
     });
     wrapper.update();
-    expect(warning()).toContain('event.original');
+    expect(warning()).toContain(`event.original ${WARNING}`);
 
     await act(async () => {
       wrapper.find('button[data-test-subj="submit_rule_form_button"]').first().simulate('click');

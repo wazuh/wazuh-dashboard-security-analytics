@@ -34,6 +34,7 @@ import {
 } from '@elastic/eui';
 import _ from 'lodash';
 import { validateCondition, validateDetectionFieldName } from '../../../../utils/validation';
+import { UnsearchableFieldsCallOut } from '../../../WazuhRules/components/RuleEditor/components/UnsearchableFieldsCallOut/UnsearchableFieldsCallOut';
 
 export interface DetectionVisualEditorProps {
   detectionYml: string;
@@ -42,6 +43,7 @@ export interface DetectionVisualEditorProps {
   setIsDetectionInvalid: (isInvalid: boolean) => void;
   mode?: string;
   isInvalid?: boolean;
+  unsearchableFields?: string[]; // Wazuh: fields to warn about
 }
 
 interface Errors {
@@ -608,6 +610,10 @@ export class DetectionVisualEditor extends React.Component<
                         style={{ maxWidth: '70%' }}
                         paddingSize="m"
                       >
+                        {/* Wazuh: warn when the indexer can't search the field */}
+                        {this.props.unsearchableFields?.includes(datum.field) && (
+                          <UnsearchableFieldsCallOut fields={[datum.field]} />
+                        )}
                         <EuiFlexGroup>
                           <EuiFlexItem grow={false} style={{ minWidth: 200 }}>
                             <EuiCompressedFormRow
