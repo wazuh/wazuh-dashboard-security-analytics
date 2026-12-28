@@ -13,10 +13,8 @@ export const UnsearchableFieldsCallOut: React.FC<{ fields: string[] }> = ({ fiel
 
   const title =
     fields.length === 1
-      ? `${fields[0]} isn't indexed, so it never matches. Decode its value into another field.`
-      : `${fields.join(
-          ', '
-        )} aren't indexed, so they never match. Decode their values into other fields.`;
+      ? `${fields[0]} isn't indexed, so it never matches. Use an indexed field instead.`
+      : `${fields.join(', ')} aren't indexed, so they never match. Use indexed fields instead.`;
 
   return (
     <>

@@ -12,11 +12,11 @@ describe('<UnsearchableFieldsCallOut />', () => {
     [[], undefined],
     [
       ['event.original'],
-      "event.original isn't indexed, so it never matches. Decode its value into another field.",
+      "event.original isn't indexed, so it never matches. Use an indexed field instead.",
     ],
     [
       ['event.original', 'a.b'],
-      "event.original, a.b aren't indexed, so they never match. Decode their values into other fields.",
+      "event.original, a.b aren't indexed, so they never match. Use indexed fields instead.",
     ],
   ])('names the fields %j', (fields, text) => {
     const { container } = render(<UnsearchableFieldsCallOut fields={fields} />);
