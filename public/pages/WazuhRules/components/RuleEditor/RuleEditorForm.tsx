@@ -4,7 +4,7 @@
  */
 
 import React, { useRef, useState } from 'react';
-import { isEqual } from 'lodash';
+import { intersection, isEqual } from 'lodash';
 import { Formik, Form, FormikErrors } from 'formik';
 import { NotificationsStart } from 'opensearch-dashboards/public';
 import {
@@ -41,10 +41,13 @@ import {
 import { RuleEditorFormModel } from './RuleEditorFormModel';
 import { FormSubmissionErrorToastNotification } from '../../../Rules/components/RuleEditor/FormSubmitionErrorToastNotification';
 import { YamlRuleEditorComponent } from './components/YamlRuleEditorComponent/YamlRuleEditorComponent';
+import { UnsearchableFieldsCallOut } from './components/UnsearchableFieldsCallOut/UnsearchableFieldsCallOut';
 import { mapFormToRule, mapRuleToForm } from './mappers';
 import { DetectionVisualEditor } from '../../../Rules/components/RuleEditor/DetectionVisualEditor';
 import { MitreVisualEditor } from './components/MitreVisualEditor/MitreVisualEditor';
+import { getDetectionFields } from '../../utils/detection';
 import { parseMitreYmlWithErrors } from '../../utils/mitre';
+import { useUnsearchableEventFields } from '../../hooks/useUnsearchableEventFields';
 import { ComplianceVisualEditor } from './components/ComplianceVisualEditor/ComplianceVisualEditor';
 import { getSeverityLabel } from '../../../Correlations/utils/constants';
 import { PageHeader } from '../../../../components/PageHeader/PageHeader';
@@ -118,6 +121,7 @@ export const RuleEditorForm: React.FC<VisualRuleEditorProps> = ({
   const yamlFlushRef = useRef<(() => Promise<unknown> | null) | null>(null);
   const [isDetectionInvalid, setIsDetectionInvalid] = useState(false);
   const [integrationId, setIntegrationId] = useState('');
+  const unsearchableFields = useUnsearchableEventFields();
 
   const hasAdditionalDetails =
     initialValue.tags.length > 0 ||
@@ -337,6 +341,12 @@ export const RuleEditorForm: React.FC<VisualRuleEditorProps> = ({
                       <EuiSpacer size="xl" />
                     </>
                   )}
+                  <UnsearchableFieldsCallOut
+                    fields={intersection(
+                      getDetectionFields(props.values.detection),
+                      unsearchableFields
+                    )}
+                  />
                   <YamlRuleEditorComponent
                     rule={mapFormToRule(props.values)}
                     flushRef={yamlFlushRef}
@@ -591,6 +601,7 @@ export const RuleEditorForm: React.FC<VisualRuleEditorProps> = ({
                   <EuiSpacer />
 
                   <DetectionVisualEditor
+                    unsearchableFields={unsearchableFields}
                     isInvalid={(validateOnMount || props.touched.detection) && isDetectionInvalid}
                     detectionYml={props.values.detection}
                     goToYamlEditor={setSelectedEditorType}

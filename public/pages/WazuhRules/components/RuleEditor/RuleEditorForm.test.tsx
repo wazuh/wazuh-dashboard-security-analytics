@@ -14,9 +14,21 @@ import { DataStore } from '../../../../store/DataStore';
 import { mockContexts } from '../../../../../test/mocks/useContext.mock';
 import { notificationsMock } from '../../../../../test/mocks/services';
 import { setupCoreStart } from '../../../../../test/utils/helpers';
+import { setBrowserServices } from '../../../../services/utils/constants';
+
+const getFieldsForWildcard = jest.fn();
 
 beforeAll(() => {
   setupCoreStart();
+  setBrowserServices({ indexPatternsService: { getFieldsForWildcard } } as any);
+});
+
+beforeEach(() => {
+  getFieldsForWildcard.mockResolvedValue([
+    { name: '_source', searchable: false },
+    { name: 'event.original', searchable: false },
+    { name: 'event.category', searchable: true },
+  ]);
 });
 
 // `integration` is derived from logsource.product, so a rule without it would fail
@@ -280,5 +292,84 @@ describe('<RuleEditorForm /> on create', () => {
     await pickIntegration(wrapper);
 
     expect(integrationErrors(wrapper)).toEqual([]);
+  });
+});
+
+describe('<RuleEditorForm /> unsearchable fields warning', () => {
+  const WARNING = "isn't indexed";
+
+  beforeEach(() => {
+    DataStore.init(mockContexts.services as any, notificationsMock.NotificationsStart);
+    jest.spyOn(DataStore.integrations, 'listIntegrationOptions').mockResolvedValue([]);
+  });
+
+  afterEach(() => {
+    jest.restoreAllMocks();
+  });
+
+  const mountWithDetection = async (detection: string, submit = jest.fn()) => {
+    let wrapper: ReactWrapper | undefined;
+    await act(async () => {
+      wrapper = mount(
+        <RuleEditorForm
+          {...buildProps(submit)}
+          initialValue={{ ...VALID_INITIAL_VALUE, detection }}
+        />
+      );
+    });
+    wrapper!.update();
+    return wrapper!;
+  };
+
+  const mountWithField = (field: string, submit?: jest.Mock) =>
+    mountWithDetection(`condition: selection\nselection:\n  ${field}|contains: failed\n`, submit);
+
+  it('looks the fields up in the events index', async () => {
+    await mountWithField('event.original');
+    expect(getFieldsForWildcard).toHaveBeenCalledWith({ pattern: 'wazuh-events-v5-*' });
+  });
+
+  it('warns only in the map that uses the field', async () => {
+    const wrapper = await mountWithDetection(
+      'condition: selection\nselection:\n  event.category: web\n  event.original|contains: failed\n'
+    );
+    const warningsIn = (map: string) =>
+      wrapper.find(`div[data-test-subj="${map}"]`).find('UnsearchableFieldsCallOut').length;
+
+    expect(warningsIn('Map-0')).toBe(0);
+    expect(warningsIn('Map-1')).toBe(1);
+  });
+
+  it('names the field in both editors and still lets the rule be saved', async () => {
+    const submit = jest.fn();
+    const wrapper = await mountWithField('event.original', submit);
+    const warning = () => wrapper.find('UnsearchableFieldsCallOut').text();
+
+    expect(warning()).toContain(`event.original ${WARNING}`);
+
+    act(() => {
+      wrapper.find(EuiButtonGroup).first().prop('onChange')('yaml', {} as any);
+    });
+    wrapper.update();
+    expect(warning()).toContain(`event.original ${WARNING}`);
+
+    await act(async () => {
+      wrapper.find('button[data-test-subj="submit_rule_form_button"]').first().simulate('click');
+    });
+    expect(submit).toHaveBeenCalledTimes(1);
+  });
+
+  it.each(['event.category', 'not.in.mapping', '_source'])(
+    'does not warn about %s',
+    async (field) => {
+      const wrapper = await mountWithField(field);
+      expect(wrapper.text()).not.toContain(WARNING);
+    }
+  );
+
+  it('does not warn when the field lookup fails', async () => {
+    getFieldsForWildcard.mockRejectedValue(new Error('Forbidden'));
+    const wrapper = await mountWithField('event.original');
+    expect(wrapper.text()).not.toContain(WARNING);
   });
 });
