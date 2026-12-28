@@ -9,6 +9,7 @@
 
 | Issue | Comment |
 | ----- | ------- |
+| [#9922](https://github.com/wazuh/wazuh-dashboard-plugins/issues/9922) | Explained that unrecognized log lines are dropped while Index unclassified events is off |
 
 ### Removed
 
