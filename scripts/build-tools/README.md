@@ -34,6 +34,10 @@ SKIP_DOWNLOAD_ENGINE_SCHEMAS=true yarn generate:schemas
 
 The script builds a list of candidate references in order: the input ref, the `wazuh.version` from `package.json`, `v${version}`, and `main` as a final fallback. It checks each against the wazuh/wazuh repository via `git ls-remote` and uses the first one that exists.
 
+## Network errors
+
+The reference check and the download are retried up to 5 times, with a growing wait. The download also retries timeouts, rate limits and `5xx` answers. A `404` fails at once.
+
 ## Adding a new schema
 
 Add an entry to `SCHEMA_SOURCES` in `scripts/generate-engine-schemas.js`:
