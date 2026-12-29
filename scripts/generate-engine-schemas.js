@@ -2,7 +2,7 @@
 
 const fs = require('fs');
 const path = require('path');
-const https = require('https');
+const { fetchWithRetry } = require('./lib/fetch-with-retry');
 
 const packageJsonPath = path.resolve(__dirname, '..', 'package.json');
 const packageJson = JSON.parse(fs.readFileSync(packageJsonPath, 'utf8'));
@@ -44,34 +44,13 @@ const SCHEMA_SOURCES = [
   },
 ];
 
-function fetchSchema(url) {
-  return new Promise((resolve, reject) => {
-    https
-      .get(url, (res) => {
-        if (res.statusCode === 301 || res.statusCode === 302) {
-          fetchSchema(res.headers.location).then(resolve).catch(reject);
-          return;
-        }
-        if (res.statusCode !== 200) {
-          reject(new Error(`HTTP ${res.statusCode} fetching ${url}`));
-          return;
-        }
-        let data = '';
-        res.on('data', (chunk) => {
-          data += chunk;
-        });
-        res.on('end', () => {
-          try {
-            resolve(JSON.parse(data));
-          } catch (e) {
-            reject(new Error(`Failed to parse JSON from ${url}: ${e.message}`));
-          }
-        });
-      })
-      .on('error', (error) => {
-        reject(new Error(`Failed to fetch ${url}: ${error.message}`));
-      });
-  });
+async function fetchSchema(url) {
+  const content = await fetchWithRetry(url);
+  try {
+    return JSON.parse(content);
+  } catch (e) {
+    throw new Error(`Failed to parse JSON from ${url}: ${e.message}`);
+  }
 }
 
 async function fetchSchemaFromUrls(urls) {
