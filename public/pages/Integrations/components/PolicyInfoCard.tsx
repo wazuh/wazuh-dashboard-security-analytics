@@ -98,7 +98,7 @@ const FIELD_HINTS = {
   indexDiscardedEvents:
     'A filter can mark an event as discarded. Turn this on to index those events anyway. Turn it off and the engine rejects them, ending the pipeline.',
   indexUnclassifiedEvents:
-    'An event is unclassified when the decoder that matched it belongs to an integration in the unclassified category. Turn this on to index those events. Turn it off and the engine drops them.',
+    'An event is unclassified when no enabled integration decodes it, such as a log line in a custom format, or when the decoder that matched it belongs to an integration in the unclassified category. Turn this on to index those events. Turn it off and the engine drops them.',
   enrichments:
     'Plugins that add context to an event after decoding: geolocation, connection details, and URL and hash fields.',
 } as const;

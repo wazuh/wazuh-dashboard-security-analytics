@@ -85,6 +85,7 @@ export const defaultIntegration: IntegrationBase = {
 export const POLICY_SETTING_HELP = {
   status: 'Turn it off to stop processing events in this space.',
   statusInDraft: 'Applies once promoted to custom.',
-  indexUnclassifiedEvents: 'Also index events whose integration is in the unclassified category.',
+  indexUnclassifiedEvents:
+    'Also index events that no enabled integration decodes, such as logs in a custom format. While off, they are dropped.',
   indexDiscardedEvents: 'Also index events that a filter marks as discarded.',
 } as const;
